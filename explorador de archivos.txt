@@ -1,1 +1,597 @@
 link del proyecto para que lo prueben lo subo por mediafire porque gitub dice que s muy pesado:https://www.mediafire.com/file/1fb6tevtxtzou8v/trabajo.zip/file
+que hace exactamente es un explorador de archivos con toda la compatibilidad de formatos integrados y tambien y tiene uh gestor para ver imagenes aqui les paso el codigo esta desarollado en avalonia ui:
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="trabajo.DeleteConfirmationWindow"
+        Title="Confirmar eliminación"
+        RequestedThemeVariant="Dark"
+        Width="590"
+        Height="270"
+        MinWidth="540"
+        MinHeight="240"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+        <TextBlock Text="¿Qué quieres hacer con este elemento?" FontSize="20"
+                   FontWeight="SemiBold" />
+        <StackPanel Grid.Row="1" Spacing="8" VerticalAlignment="Center">
+            <TextBlock x:Name="ItemName" FontWeight="Medium"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="WarningText" FontSize="12"
+                       Foreground="#FCA5A5" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Spacing="8">
+            <Button Content="Cancelar" Click="Cancel_Click" Padding="14,9" />
+            <Button x:Name="RestoreButton" Content="Restaurar"
+                    Click="Restore_Click" Padding="14,9" IsVisible="False" />
+            <Button x:Name="DeletePermanentlyButton" Content="Borrar definitivamente"
+                    Click="Delete_Click"
+                    Background="#DC2626" Foreground="White"
+                    BorderThickness="0" Padding="14,9" />
+            <Button x:Name="MoveToTrashButton" Content="Mover a papelera"
+                    Click="MoveToTrash_Click" Background="#10B981"
+                    Foreground="#052E24" BorderThickness="0"
+                    Padding="14,9" />
+        </StackPanel>
+    </Grid>
+</Window>
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:trabajo"
+        x:Class="trabajo.FolderPickerWindow"
+        Title="Elegir carpeta"
+        RequestedThemeVariant="Dark"
+        Width="760"
+        Height="650"
+        MinWidth="560"
+        MinHeight="450"
+        WindowStartupLocation="CenterOwner">
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,9" />
+        </Style>
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="#1B293D" />
+            <Setter Property="BorderBrush" Value="#2D3C52" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#052E24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="22">
+        <StackPanel Spacing="4" Margin="0,0,0,18">
+            <TextBlock Text="Elegir carpeta" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="Navega hasta la carpeta que quieres usar"
+                       FontSize="12" Foreground="#8492A6" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
+            <TextBox x:Name="PathBox" PlaceholderText="Ruta de la carpeta..."
+                     KeyDown="PathBox_KeyDown" VerticalContentAlignment="Center"
+                     Padding="12,9" Background="#111C2D"
+                     BorderBrush="#26364C" CornerRadius="8" />
+            <Button Grid.Column="1" Content="Ir" Classes="secondary"
+                    Click="GoToPath_Click" Margin="8,0,0,0" />
+            <Button Grid.Column="2" Content="↑" Classes="secondary"
+                    Click="GoUp_Click" Margin="8,0,0,0" />
+        </Grid>
+
+        <Border Grid.Row="2" Background="#101A2A" BorderBrush="#223149"
+                BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*">
+                <Border Background="#142033" BorderBrush="#223149"
+                        BorderThickness="0,0,0,1" Padding="14,10">
+                    <TextBlock Text="CARPETAS" FontSize="10" FontWeight="Bold"
+                               Foreground="#718096" />
+                </Border>
+                <ListBox x:Name="FolderList" Grid.Row="1"
+                         SelectionChanged="FolderList_SelectionChanged"
+                         DoubleTapped="FolderList_DoubleTapped"
+                         Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:FolderEntry">
+                            <Border Padding="14,10" BorderBrush="#1C2A3D"
+                                    BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="34,*">
+                                    <TextBlock Text="▰" FontSize="17"
+                                               Foreground="#6EE7B7"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding Path}" FontSize="11"
+                                                   Foreground="#75849A"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText" Text="Selecciona una carpeta"
+                       FontSize="11" Foreground="#8492A6"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Cancelar" Classes="secondary"
+                    Click="Cancel_Click" Margin="8,0,0,0" />
+            <Button x:Name="ChooseSelectedButton" Grid.Column="2"
+                    Content="Elegir seleccionada" Classes="secondary"
+                    IsEnabled="False" Click="ChooseSelected_Click" Margin="8,0,0,0" />
+            <Button Grid.Column="3" Content="Usar carpeta actual"
+                    Classes="primary" Click="ChooseCurrent_Click" Margin="8,0,0,0" />
+        </Grid>
+    </Grid>
+</Window>
+
+Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="trabajo.ImageViewerWindow"
+        Title="Visor de imagen"
+        RequestedThemeVariant="Dark"
+        WindowState="FullScreen"
+        Background="#05070B"
+        KeyDown="Window_KeyDown">
+    <Grid x:Name="ViewerRoot" RowDefinitions="*,Auto" Focusable="True">
+        <Image x:Name="ViewerImage" Grid.Row="0" Stretch="Uniform" />
+        <Border Grid.Row="1" HorizontalAlignment="Center" Background="#99000000"
+                CornerRadius="6" Padding="12,7" Margin="0,0,0,18">
+            <TextBlock Text="Pulsa Esc para salir de pantalla completa"
+                       Foreground="White" FontSize="13" />
+        </Border>
+    </Grid>
+</Window>
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:trabajo"
+        mc:Ignorable="d"
+        x:Class="trabajo.MainWindow"
+        Title="Explorador de archivos"
+        RequestedThemeVariant="Dark"
+        Width="1360"
+        Height="860"
+        MinWidth="900"
+        MinHeight="600">
+    <Window.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Foreground" Value="#AAB6C8" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="14,11" />
+        </Style>
+        <Style Selector="Button.nav:pointerover">
+            <Setter Property="Background" Value="#1C293C" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="#18352F" />
+            <Setter Property="Foreground" Value="#6EE7B7" />
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="Background" Value="#1B293D" />
+            <Setter Property="BorderBrush" Value="#2D3C52" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="Padding" Value="15,10" />
+        </Style>
+        <Style Selector="Button.action:pointerover">
+            <Setter Property="Background" Value="#27374D" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Foreground" Value="#052E24" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,10" />
+        </Style>
+        <Style Selector="Button.primary:pointerover">
+            <Setter Property="Background" Value="#34D399" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#172439" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1A302E" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*" Background="#0B1120">
+        <Border Grid.Row="0" Background="#101A2B" BorderBrush="#1D2A3D"
+                BorderThickness="0,0,0,1" Padding="24,15">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Border Width="40" Height="40" CornerRadius="12" Background="#10B981">
+                        <TextBlock Text="F" FontSize="23" FontWeight="Bold"
+                                   Foreground="#052E24" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Explorador" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Tus archivos, en un solo lugar"
+                                   FontSize="11" Foreground="#8492A6" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9"
+                            VerticalAlignment="Center">
+                    <Button Content="↑  Subir" Classes="action" Click="GoUp_Click" />
+                    <Button x:Name="QuickExtractButton" Content="Extraer aquí"
+                            Classes="action" Click="QuickExtract_Click" IsEnabled="False" />
+                    <Button x:Name="ExtractButton" Content="Elegir destino"
+                            Classes="action" Click="Extract_Click" IsEnabled="False" />
+                    <Button Content="＋  Elegir carpeta" Classes="primary"
+                            Click="ChooseFolder_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="230,*">
+            <Border Grid.Column="0" Background="#0E1726" BorderBrush="#1D2A3D"
+                    BorderThickness="0,0,1,0" Padding="16,22">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock Text="ESPACIOS" FontSize="10" FontWeight="Bold"
+                               Foreground="#64748B" Margin="12,0,0,12" />
+                    <StackPanel Grid.Row="1" Spacing="5">
+                        <Button x:Name="HomeButton" Content="⌂    Inicio"
+                                Classes="nav active" Click="Home_Click" />
+                        <Button x:Name="PicturesButton" Content="▧    Imágenes"
+                                Classes="nav" Click="Pictures_Click" />
+                        <Button x:Name="DownloadsButton" Content="↓    Descargas"
+                                Classes="nav" Click="Downloads_Click" />
+                        <Button x:Name="DocumentsButton" Content="▤    Documentos"
+                                Classes="nav" Click="Documents_Click" />
+                        <Border Height="1" Background="#26364C" Margin="12,10" />
+                        <Button x:Name="TrashButton" Content="♲    Papelera"
+                                Classes="nav" Click="Trash_Click" />
+                    </StackPanel>
+                    <Border Grid.Row="2" Background="#142235" CornerRadius="12"
+                            BorderBrush="#23334A" BorderThickness="1" Padding="14">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="ARCHIVOS COMPRIMIDOS" FontSize="10"
+                                       FontWeight="Bold" Foreground="#94A3B8" />
+                            <TextBlock Text="ZIP · RAR · 7Z · TAR&#x0a;GZ · BZ2 · XZ · Zstandard"
+                                       FontSize="11" LineHeight="18" Foreground="#718096" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto"
+                  Margin="28,24,28,18">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="Explorar archivos" FontSize="23"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Navega por carpetas, imágenes y documentos"
+                                   FontSize="12" Foreground="#8492A6" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="DOBLE CLIC PARA ABRIR · CLIC DERECHO PARA ELIMINAR"
+                               FontSize="10" FontWeight="SemiBold" Foreground="#64748B"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,10,0">
+                        <TextBox x:Name="PathBox" PlaceholderText="Ruta de la carpeta..."
+                                 KeyDown="PathBox_KeyDown" VerticalContentAlignment="Center"
+                                 Padding="13,10" Background="#111C2D"
+                                 BorderBrush="#26364C" CornerRadius="9" />
+                        <Button Grid.Column="1" Content="Ir" Classes="action"
+                                Click="GoToPath_Click" Margin="8,0,0,0" Padding="18,9" />
+                    </Grid>
+                    <TextBox Grid.Column="1" x:Name="SearchBox"
+                             PlaceholderText="Buscar archivos..."
+                             TextChanged="SearchBox_TextChanged"
+                             VerticalContentAlignment="Center" Padding="13,10"
+                             Width="250" Background="#111C2D"
+                             BorderBrush="#26364C" CornerRadius="9" />
+                </Grid>
+
+                <Border Grid.Row="2" Background="#101A2A" BorderBrush="#223149"
+                        BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Grid.Row="0" Background="#142033"
+                                BorderBrush="#223149" BorderThickness="0,0,0,1"
+                                Padding="16,12">
+                            <Grid ColumnDefinitions="38,*,115,155">
+                                <TextBlock Grid.Column="1" Text="NOMBRE"
+                                           FontSize="10" FontWeight="Bold"
+                                           Foreground="#718096" />
+                                <TextBlock Grid.Column="2" Text="TAMAÑO"
+                                           FontSize="10" FontWeight="Bold"
+                                           Foreground="#718096" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="MODIFICADO"
+                                           FontSize="10" FontWeight="Bold"
+                                           Foreground="#718096" HorizontalAlignment="Right"
+                                           ToolTip.Tip="Fecha y hora de última modificación" />
+                            </Grid>
+                        </Border>
+                        <ListBox Grid.Row="1" x:Name="FileList"
+                                 SelectionChanged="FileList_SelectionChanged"
+                                 DoubleTapped="FileList_DoubleTapped"
+                                 Background="Transparent" BorderThickness="0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="local:FileEntry">
+                                    <Border Padding="16,12" BorderBrush="#1C2A3D"
+                                            BorderThickness="0,0,0,1"
+                                            PointerPressed="FileItem_PointerPressed">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Eliminar..."
+                                                          Click="DeleteSelected_Click" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid ColumnDefinitions="38,*,115,155">
+                                            <Border Width="32" Height="32" CornerRadius="9"
+                                                    Background="#1A293D"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Icon}" FontSize="16"
+                                                           Foreground="#9DB0C8"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="3"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontWeight="Medium"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Details}"
+                                                           FontSize="11"
+                                                           Foreground="#75849A"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}"
+                                                       FontSize="11" Foreground="#8492A6"
+                                                       VerticalAlignment="Center"
+                                                       HorizontalAlignment="Right" />
+                                            <TextBlock Grid.Column="3" Text="{Binding ModifiedText}"
+                                                       FontSize="11" Foreground="#8492A6"
+                                                       VerticalAlignment="Center"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="3" Background="#101A2A" CornerRadius="8"
+                        Padding="12,9" Margin="0,12,0,0">
+                    <TextBlock x:Name="StatusText" Text="Listo" FontSize="11"
+                               Foreground="#8A99AD" />
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
+
+using Avalonia;
+using System;
+
+namespace trabajo;
+
+class Program
+{
+    // Initialization code. Don't use any Avalonia, third-party APIs or any
+    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
+    // yet and stuff might break.
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp()
+        .StartWithClassicDesktopLifetime(args);
+
+    // Avalonia configuration, don't remove; also used by visual designer.
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+#if DEBUG
+            .WithDeveloperTools()
+#endif
+            .WithInterFont()
+            .LogToTrace();
+}
+
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+  </ItemGroup>
+</Project>
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+namespace trabajo;
+
+public sealed record TrashedItem(
+    string Id,
+    string OriginalPath,
+    string Name,
+    bool IsDirectory,
+    DateTimeOffset DeletedAt);
+
+public static class TrashManager
+{
+    public const string StorageDirectoryName = ".trabajo-papelera";
+
+    private static string MetadataDirectory
+    {
+        get
+        {
+            var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(localData))
+                localData = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+
+            return Path.Combine(localData, "trabajo", "Papelera");
+        }
+    }
+
+    public static bool IsStorageDirectory(string path) =>
+        string.Equals(Path.GetFileName(path), StorageDirectoryName, StringComparison.OrdinalIgnoreCase);
+
+    public static IReadOnlyList<TrashedItem> GetItems()
+    {
+        if (!Directory.Exists(MetadataDirectory))
+            return Array.Empty<TrashedItem>();
+
+        var items = new List<TrashedItem>();
+        foreach (var metadataPath in Directory.GetFiles(MetadataDirectory, "*.json"))
+        {
+            var id = Path.GetFileNameWithoutExtension(metadataPath);
+            var item = ReadItem(id);
+            if (!File.Exists(GetPayloadPath(item)) && !Directory.Exists(GetPayloadPath(item)))
+                continue;
+
+            items.Add(item);
+        }
+
+        return items.OrderByDescending(item => item.DeletedAt).ToArray();
+    }
+
+    public static void MoveToTrash(string path, bool isDirectory)
+    {
+        var originalPath = Path.GetFullPath(path);
+        if (isDirectory ? !Directory.Exists(originalPath) : !File.Exists(originalPath))
+            throw new FileNotFoundException("El elemento ya no está disponible.", originalPath);
+
+        var parentDirectory = Path.GetDirectoryName(originalPath)
+            ?? throw new IOException("No se pudo determinar la carpeta del elemento.");
+        var payloadDirectory = Path.Combine(parentDirectory, StorageDirectoryName);
+        Directory.CreateDirectory(payloadDirectory);
+        HideStorageDirectory(payloadDirectory);
+
+        var id = Guid.NewGuid().ToString("N");
+        var item = new TrashedItem(
+            id,
+            originalPath,
+            Path.GetFileName(originalPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+            isDirectory,
+            DateTimeOffset.UtcNow);
+        var payloadPath = GetPayloadPath(item);
+
+        Directory.CreateDirectory(MetadataDirectory);
+        var metadataPath = GetMetadataPath(id);
+        var temporaryMetadataPath = metadataPath + ".tmp";
+        File.WriteAllText(temporaryMetadataPath, JsonSerializer.Serialize(item));
+
+        var moved = false;
+        try
+        {
+            MoveItem(originalPath, payloadPath, isDirectory);
+            moved = true;
+            File.Move(temporaryMetadataPath, metadataPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                                   ArgumentException or NotSupportedException)
+        {
+            if (moved)
+                MoveItem(payloadPath, originalPath, isDirectory);
+            if (File.Exists(temporaryMetadataPath))
+                File.Delete(temporaryMetadataPath);
+            RemoveEmptyPayloadDirectory(payloadDirectory);
+            throw new IOException($"No se pudo mover «{item.Name}» a la papelera.", ex);
+        }
+    }
+
+    public static void Restore(string id)
+    {
+        var item = ReadItem(id);
+        var payloadPath = GetPayloadPath(item);
+        if (!File.Exists(payloadPath) && !Directory.Exists(payloadPath))
+            throw new FileNotFoundException("El elemento de la papelera ya no está disponible.", payloadPath);
+        if (File.Exists(item.OriginalPath) || Directory.Exists(item.OriginalPath))
+            throw new IOException("Ya existe un elemento en la ubicación original; no se sobrescribió.");
+
+        MoveItem(payloadPath, item.OriginalPath, item.IsDirectory);
+        File.Delete(GetMetadataPath(id));
+        RemoveEmptyPayloadDirectory(Path.GetDirectoryName(payloadPath)!);
+    }
+
+    public static void DeletePermanently(string id)
+    {
+        var item = ReadItem(id);
+        var payloadPath = GetPayloadPath(item);
+        if (item.IsDirectory)
+            Directory.Delete(payloadPath, recursive: true);
+        else
+            File.Delete(payloadPath);
+
+        File.Delete(GetMetadataPath(id));
+        RemoveEmptyPayloadDirectory(Path.GetDirectoryName(payloadPath)!);
+    }
+
+    private static TrashedItem ReadItem(string id)
+    {
+        if (!Guid.TryParseExact(id, "N", out _))
+            throw new ArgumentException("El identificador de la papelera no es válido.", nameof(id));
+
+        var metadataPath = GetMetadataPath(id);
+        var item = JsonSerializer.Deserialize<TrashedItem>(File.ReadAllText(metadataPath))
+            ?? throw new InvalidDataException($"No se pudo leer el registro de la papelera: {metadataPath}");
+        if (!string.Equals(item.Id, id, StringComparison.Ordinal))
+            throw new InvalidDataException($"El registro de la papelera no coincide: {metadataPath}");
+
+        return item;
+    }
+
+    private static string GetMetadataPath(string id) => Path.Combine(MetadataDirectory, $"{id}.json");
+
+    public static string GetPayloadPath(TrashedItem item) =>
+        Path.Combine(Path.GetDirectoryName(item.OriginalPath)!, StorageDirectoryName, item.Id);
+
+    private static void MoveItem(string source, string destination, bool isDirectory)
+    {
+        if (isDirectory)
+            Directory.Move(source, destination);
+        else
+            File.Move(source, destination);
+    }
+
+    private static void HideStorageDirectory(string path)
+    {
+        if (OperatingSystem.IsWindows())
+            File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.Hidden);
+    }
+
+    private static void RemoveEmptyPayloadDirectory(string path)
+    {
+        if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any())
+            Directory.Delete(path);
+    }
+}
